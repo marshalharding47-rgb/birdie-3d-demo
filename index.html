@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Birdie — Coffee, Pastry, Snacks · 258 Water Street, St. John's</title>
+<meta name="description" content="Birdie is a small pastry counter and coffee bar on Water Street in downtown St. John's. Handmade pastries, desserts and locally roasted coffee. Wed–Sat 8–4, Sun 9–4." />
+<meta name="theme-color" content="#120C09" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23120C09'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23F2B23E'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#120C09;
+    --ink-2:#1B120C;
+    --cream:#F7EEDC;
+    --cream-dim:#D9CBB4;
+    --butter:#F2B23E;
+    --butter-hot:#FFC85C;
+    --toast:#B96A34;
+    --teal:#12736E;
+    --teal-hot:#17A79E;
+    --line:rgba(247,238,220,.14);
+    --pad: clamp(20px, 5vw, 72px);
+    --max: 1180px;
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--cream);
+    font-family:'Inter', system-ui, -apple-system, sans-serif;
+    font-weight:400;
+    line-height:1.6;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--butter); color:var(--ink)}
+
+  /* ---------- 3D stage ---------- */
+  #stage{
+    position:fixed; inset:0; z-index:0;
+    pointer-events:none;
+  }
+  #stage canvas{display:block; width:100%; height:100%}
+  .stage-fallback{
+    position:fixed; inset:0; z-index:0;
+    background:
+      radial-gradient(60% 50% at 70% 30%, rgba(242,178,62,.22), transparent 70%),
+      radial-gradient(50% 40% at 20% 80%, rgba(18,115,110,.16), transparent 70%),
+      var(--ink);
+  }
+  /* scrim so type always sits on a controlled ground */
+  .scrim{
+    position:fixed; inset:0; z-index:1; pointer-events:none;
+    background:
+      linear-gradient(180deg, rgba(18,12,9,.86) 0%, rgba(18,12,9,.28) 26%, rgba(18,12,9,.34) 62%, rgba(18,12,9,.92) 100%),
+      radial-gradient(90% 70% at 12% 50%, rgba(18,12,9,.72), transparent 62%);
+  }
+  .grain{
+    position:fixed; inset:0; z-index:2; pointer-events:none; opacity:.05;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.55'/></svg>");
+  }
+  @media (max-width: 860px){
+    .scrim{
+      background:
+        linear-gradient(180deg, rgba(18,12,9,.9) 0%, rgba(18,12,9,.62) 26%, rgba(18,12,9,.28) 62%, rgba(18,12,9,.66) 100%),
+        radial-gradient(120% 70% at 50% 30%, rgba(18,12,9,.55), transparent 72%);
+    }
+  }
+  .vignette{
+    position:fixed; inset:0; z-index:2; pointer-events:none;
+    box-shadow: inset 0 0 22vw rgba(0,0,0,.55);
+  }
+
+  .wrap{position:relative; z-index:3}
+  .inner{max-width:var(--max); margin:0 auto; padding:0 var(--pad)}
+
+  /* ---------- header ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px var(--pad);
+    transition:background .5s ease, backdrop-filter .5s ease, border-color .5s ease;
+    border-bottom:1px solid transparent;
+  }
+  header.solid{
+    background:rgba(18,12,9,.72);
+    backdrop-filter:blur(14px) saturate(1.2);
+    -webkit-backdrop-filter:blur(14px) saturate(1.2);
+    border-bottom-color:var(--line);
+  }
+  .mark{
+    display:flex; align-items:baseline; gap:12px;
+    font-family:'Fraunces', Georgia, serif;
+    font-size:clamp(22px,2.4vw,28px);
+    font-weight:600; letter-spacing:-.02em;
+    color:var(--cream); text-decoration:none;
+  }
+  .mark .dot{width:7px;height:7px;border-radius:50%;background:var(--butter);display:inline-block;transform:translateY(-4px)}
+  .mark small{
+    font-family:'Inter',sans-serif; font-size:10px; font-weight:500;
+    letter-spacing:.22em; text-transform:uppercase; color:var(--cream-dim);
+  }
+  nav{display:flex; align-items:center; gap:clamp(14px,2.4vw,32px)}
+  nav a{
+    color:var(--cream-dim); text-decoration:none; font-size:13px; font-weight:500;
+    letter-spacing:.02em; transition:color .25s ease;
+  }
+  nav a:hover{color:var(--butter)}
+  .btn{
+    display:inline-flex; align-items:center; gap:9px;
+    padding:12px 20px; border-radius:100px;
+    background:var(--butter); color:#1A1004;
+    font-size:13px; font-weight:600; letter-spacing:.01em;
+    text-decoration:none; border:1px solid transparent;
+    transition:transform .25s cubic-bezier(.2,.8,.2,1), background .25s ease, box-shadow .35s ease;
+    box-shadow:0 8px 30px -12px rgba(242,178,62,.75);
+    white-space:nowrap;
+  }
+  .btn:hover{background:var(--butter-hot); transform:translateY(-2px); box-shadow:0 16px 40px -14px rgba(255,200,92,.85)}
+  .btn.ghost{
+    background:transparent; color:var(--cream);
+    border-color:rgba(247,238,220,.28); box-shadow:none;
+  }
+  .btn.ghost:hover{border-color:var(--butter); color:var(--butter); background:rgba(242,178,62,.07)}
+  nav .btn{padding:10px 18px}
+  @media (max-width:820px){ nav a{display:none} }
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:100svh; display:flex; align-items:center;
+    padding-top:110px; padding-bottom:60px;
+  }
+  .hero-grid{
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.62fr);
+    gap:clamp(24px,4vw,64px); align-items:center; width:100%;
+  }
+  @media (max-width:980px){ .hero-grid{grid-template-columns:1fr} }
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:10px;
+    font-size:11px; font-weight:600; letter-spacing:.24em; text-transform:uppercase;
+    color:var(--butter); margin:0 0 22px;
+  }
+  .eyebrow::before{
+    content:""; width:26px; height:1px; background:var(--butter); display:block;
+  }
+  h1{
+    font-family:'Fraunces', Georgia, serif;
+    font-weight:600; font-size:clamp(42px, 7.4vw, 96px);
+    line-height:.96; letter-spacing:-.035em; margin:0 0 26px;
+    text-wrap:balance;
+  }
+  h1 em{
+    font-style:italic; font-weight:400; color:var(--butter);
+    font-variation-settings:'SOFT' 100;
+  }
+  .lede{
+    font-size:clamp(15px,1.6vw,18px); line-height:1.65;
+    color:var(--cream-dim); max-width:46ch; margin:0 0 34px;
+  }
+  .hero-actions{display:flex; flex-wrap:wrap; gap:12px; margin-bottom:44px}
+
+  .hero-meta{
+    display:flex; flex-wrap:wrap; gap:clamp(18px,3vw,44px);
+    padding-top:26px; border-top:1px solid var(--line);
+  }
+  .meta-item small{
+    display:block; font-size:10px; letter-spacing:.2em; text-transform:uppercase;
+    color:rgba(217,203,180,.6); margin-bottom:5px;
+  }
+  .meta-item span{font-size:14px; font-weight:500; color:var(--cream)}
+
+  .hero-object{min-height:clamp(240px,40vh,520px); position:relative}
+  .hero-object .float-tag{
+    position:absolute; bottom:6%; left:0;
+    font-size:11px; letter-spacing:.18em; text-transform:uppercase;
+    color:rgba(247,238,220,.5);
+    display:flex; align-items:center; gap:10px;
+  }
+  .hero-object .float-tag::before{content:"";width:20px;height:1px;background:rgba(247,238,220,.35)}
+  @media (max-width:980px){ .hero-object{min-height:42vh} .hero-object .float-tag{display:none} }
+  @media (max-width:860px){
+    .hero{padding-top:96px; padding-bottom:24px}
+    .hero-meta{display:none}
+    .hero-actions{margin-bottom:0}
+    .scroll-cue{display:none}
+  }
+
+  .scroll-cue{
+    position:absolute; bottom:26px; left:var(--pad);
+    display:flex; align-items:center; gap:12px;
+    font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:rgba(217,203,180,.55);
+  }
+  .scroll-cue i{
+    width:1px; height:34px; background:linear-gradient(180deg,var(--butter),transparent);
+    display:block; animation:cue 2.4s ease-in-out infinite;
+  }
+  @keyframes cue{0%,100%{opacity:.35; transform:scaleY(.7)} 50%{opacity:1; transform:scaleY(1)}}
+
+  /* ---------- section shell ---------- */
+  section{position:relative}
+  .band{padding:clamp(72px,11vw,150px) 0}
+  .band.tight{padding:clamp(56px,8vw,110px) 0}
+  .rule{height:1px;background:var(--line); margin:0}
+  .sec-head{max-width:62ch; margin-bottom:clamp(36px,5vw,64px)}
+  .sec-head h2{
+    font-family:'Fraunces', Georgia, serif;
+    font-size:clamp(30px,4.4vw,58px); font-weight:600; line-height:1.02;
+    letter-spacing:-.03em; margin:0 0 18px; text-wrap:balance;
+  }
+  .sec-head p{color:var(--cream-dim); font-size:clamp(14px,1.5vw,17px); margin:0; max-width:52ch}
+  .kicker{
+    font-size:11px; font-weight:600; letter-spacing:.24em; text-transform:uppercase;
+    color:var(--teal-hot); margin:0 0 18px; display:block;
+  }
+
+  /* ---------- case cards ---------- */
+  .case-grid{
+    display:grid; grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:clamp(14px,2vw,22px);
+  }
+  @media (max-width:900px){ .case-grid{grid-template-columns:1fr 1fr} }
+  @media (max-width:560px){ .case-grid{grid-template-columns:1fr} }
+
+  .card{
+    position:relative; overflow:hidden;
+    background:linear-gradient(165deg, rgba(247,238,220,.075), rgba(247,238,220,.028));
+    border:1px solid var(--line); border-radius:20px;
+    padding:clamp(22px,2.6vw,30px);
+    transform-style:preserve-3d;
+    transition:transform .5s cubic-bezier(.2,.8,.2,1), border-color .4s ease, background .4s ease;
+    will-change:transform;
+  }
+  .card:hover{
+    border-color:rgba(242,178,62,.45);
+    background:linear-gradient(165deg, rgba(242,178,62,.13), rgba(247,238,220,.03));
+  }
+  .card .glyph{
+    width:44px;height:44px;border-radius:12px; margin-bottom:20px;
+    display:grid;place-items:center;
+    background:rgba(242,178,62,.13); border:1px solid rgba(242,178,62,.3);
+    color:var(--butter); font-family:'Fraunces',serif; font-size:18px; font-weight:600;
+  }
+  .card h3{
+    font-family:'Fraunces', Georgia, serif; font-size:clamp(19px,2vw,23px);
+    font-weight:600; letter-spacing:-.015em; margin:0 0 10px;
+  }
+  .card p{color:var(--cream-dim); font-size:14px; margin:0; line-height:1.6}
+  .card .n{
+    position:absolute; top:16px; right:18px;
+    font-family:'Fraunces',serif; font-size:12px; letter-spacing:.14em;
+    color:rgba(247,238,220,.22);
+  }
+
+  /* ---------- craft ---------- */
+  .craft{
+    display:grid; grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:clamp(16px,3vw,40px);
+  }
+  @media (max-width:820px){ .craft{grid-template-columns:1fr} }
+  .step{padding-top:26px; border-top:1px solid var(--line); position:relative}
+  .step .idx{
+    font-family:'Fraunces',serif; font-size:clamp(40px,5vw,64px); font-weight:300;
+    line-height:1; color:transparent; -webkit-text-stroke:1px rgba(242,178,62,.55);
+    margin-bottom:14px; display:block; letter-spacing:-.04em;
+  }
+  .step h3{font-size:17px; font-weight:600; margin:0 0 8px; letter-spacing:.01em}
+  .step p{color:var(--cream-dim); font-size:14px; margin:0; line-height:1.65}
+
+  /* ---------- coffee (teal pop) ---------- */
+  .coffee{
+    position:relative;
+    border-radius:26px;
+    padding:clamp(32px,5vw,68px);
+    background:
+      radial-gradient(120% 140% at 88% 8%, rgba(23,167,158,.24), transparent 58%),
+      linear-gradient(160deg, rgba(18,115,110,.2), rgba(18,12,9,.55));
+    border:1px solid rgba(23,167,158,.32);
+    overflow:hidden;
+  }
+  .coffee-grid{
+    display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+    gap:clamp(22px,4vw,56px); align-items:center;
+  }
+  @media (max-width:860px){ .coffee-grid{grid-template-columns:1fr} }
+  .coffee h2{
+    font-family:'Fraunces',serif; font-size:clamp(28px,4vw,50px); font-weight:600;
+    letter-spacing:-.03em; line-height:1.02; margin:0 0 16px;
+  }
+  .coffee p{color:#CFE6E1; font-size:clamp(14px,1.5vw,17px); margin:0 0 26px; max-width:44ch}
+  .coffee-list{list-style:none; padding:0; margin:0; display:grid; gap:12px}
+  .coffee-list li{
+    display:flex; gap:12px; align-items:flex-start;
+    font-size:14px; color:#DCEFEB;
+  }
+  .coffee-list li::before{
+    content:""; flex:none; width:6px; height:6px; border-radius:50%;
+    background:var(--teal-hot); margin-top:8px; box-shadow:0 0 12px rgba(23,167,158,.9);
+  }
+  .cup-badge{
+    aspect-ratio:1; border-radius:22px; display:grid; place-items:center;
+    border:1px solid rgba(23,167,158,.35);
+    background:radial-gradient(70% 70% at 50% 40%, rgba(23,167,158,.22), transparent 70%);
+  }
+  .cup-badge span{
+    font-family:'Fraunces',serif; font-size:clamp(38px,6vw,72px); font-weight:300;
+    color:#EAFBF8; letter-spacing:-.04em; font-style:italic;
+  }
+
+  /* ---------- story ---------- */
+  .story-grid{
+    display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+    gap:clamp(24px,5vw,72px); align-items:start;
+  }
+  @media (max-width:860px){ .story-grid{grid-template-columns:1fr} }
+  .story-copy p{
+    font-family:'Fraunces',serif; font-size:clamp(18px,2.1vw,24px); font-weight:300;
+    line-height:1.55; letter-spacing:-.01em; color:#F2E8D6; margin:0 0 22px;
+  }
+  .story-copy p strong{font-weight:600; color:var(--butter)}
+  .pull{
+    border-left:2px solid var(--butter); padding-left:20px;
+    font-size:14px; color:var(--cream-dim); margin-top:30px;
+  }
+
+  /* ---------- quotes ---------- */
+  .quotes{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,2vw,22px)}
+  @media (max-width:860px){ .quotes{grid-template-columns:1fr} }
+  .quote{
+    padding:clamp(22px,2.6vw,30px); border-radius:18px;
+    background:rgba(247,238,220,.045); border:1px solid var(--line);
+  }
+  .quote p{
+    font-family:'Fraunces',serif; font-size:clamp(17px,1.9vw,21px); font-weight:400;
+    line-height:1.42; margin:0 0 16px; letter-spacing:-.01em; color:#F5EBD9;
+  }
+  .quote small{font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:rgba(217,203,180,.55)}
+
+  /* ---------- visit ---------- */
+  .visit-grid{
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:clamp(24px,5vw,72px);
+  }
+  @media (max-width:820px){ .visit-grid{grid-template-columns:1fr} }
+  .addr{
+    font-family:'Fraunces',serif; font-size:clamp(24px,3.2vw,38px); font-weight:600;
+    line-height:1.12; letter-spacing:-.03em; margin:0 0 22px;
+  }
+  .addr span{display:block; color:var(--butter)}
+  .hours{width:100%; border-collapse:collapse; font-size:14px; margin:0 0 26px}
+  .hours th, .hours td{
+    text-align:left; padding:12px 0; border-bottom:1px solid var(--line);
+    font-weight:400; color:var(--cream-dim);
+  }
+  .hours th{font-weight:500; color:var(--cream); width:52%}
+  .hours tr.closed td, .hours tr.closed th{color:rgba(217,203,180,.42)}
+  .hours tr.now th, .hours tr.now td{color:var(--butter)}
+  .contact-links{display:flex; flex-wrap:wrap; gap:10px}
+  .chip{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:10px 16px; border-radius:100px; font-size:13px; font-weight:500;
+    color:var(--cream); text-decoration:none;
+    border:1px solid rgba(247,238,220,.22);
+    transition:border-color .25s, color .25s, background .25s;
+  }
+  .chip:hover{border-color:var(--butter); color:var(--butter); background:rgba(242,178,62,.08)}
+  .map-card{
+    border-radius:22px; overflow:hidden; border:1px solid var(--line);
+    background:
+      radial-gradient(120% 100% at 70% 20%, rgba(242,178,62,.16), transparent 60%),
+      linear-gradient(180deg, rgba(247,238,220,.06), rgba(247,238,220,.02));
+    padding:clamp(24px,3vw,36px); display:flex; flex-direction:column; justify-content:space-between;
+    min-height:320px;
+  }
+  .map-card .lines{display:grid; gap:2px; opacity:.5}
+  .map-card .lines i{display:block; height:1px; background:var(--cream-dim); opacity:.28}
+  .map-card .lines i:nth-child(2n){width:76%}
+  .map-card .lines i:nth-child(3n){width:54%}
+  .map-note{font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:rgba(217,203,180,.5); margin-top:26px}
+
+  /* ---------- footer ---------- */
+  footer{
+    border-top:1px solid var(--line);
+    padding:clamp(36px,5vw,60px) 0;
+  }
+  .foot-grid{display:flex; flex-wrap:wrap; gap:24px; justify-content:space-between; align-items:flex-end}
+  .foot-grid p{margin:0; font-size:13px; color:rgba(217,203,180,.55); max-width:44ch}
+  .credit{font-size:12px; color:rgba(217,203,180,.45); letter-spacing:.04em}
+  .credit b{color:var(--butter); font-weight:600}
+
+  /* ---------- reveal ---------- */
+  .reveal{opacity:0; transform:translateY(26px); transition:opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1; transform:none}
+  .reveal.d1{transition-delay:.08s}
+  .reveal.d2{transition-delay:.16s}
+  .reveal.d3{transition-delay:.24s}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .reveal{opacity:1; transform:none; transition:none}
+    .scroll-cue i{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="stage" aria-hidden="true"></div>
+<div class="scrim" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<header id="hdr">
+  <a class="mark" href="#top"><span class="dot"></span>Birdie <small>Coffee · Pastry · Snacks</small></a>
+  <nav>
+    <a href="#case">The case</a>
+    <a href="#craft">The craft</a>
+    <a href="#coffee">Coffee</a>
+    <a href="#visit">Visit</a>
+    <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Birdie+258+Water+Street+St.+John%27s+NL" target="_blank" rel="noopener">Get directions</a>
+  </nav>
+</header>
+
+<div class="wrap" id="top">
+
+  <!-- 01 HERO -->
+  <section class="hero">
+    <div class="inner">
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">258 Water Street · St. John's</p>
+          <h1>Life is too short for <em>average</em> pastries.</h1>
+          <p class="lede">A small counter on Water Street. Handmade pastries, desserts and locally roasted coffee, made in the morning and gone by the afternoon.</p>
+          <div class="hero-actions">
+            <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Birdie+258+Water+Street+St.+John%27s+NL" target="_blank" rel="noopener">Get directions</a>
+            <a class="btn ghost" href="#case">What's in the case</a>
+          </div>
+          <div class="hero-meta">
+            <div class="meta-item"><small>Wednesday – Saturday</small><span>8:00 – 4:00</span></div>
+            <div class="meta-item"><small>Sunday</small><span>9:00 – 4:00</span></div>
+            <div class="meta-item"><small>Monday – Tuesday</small><span>Closed</span></div>
+          </div>
+        </div>
+        <div class="hero-object">
+          <div class="float-tag">Butter · flour · time</div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-cue"><i></i> Scroll</div>
+  </section>
+
+  <!-- 02 THE CASE -->
+  <section class="band" id="case">
+    <div class="inner">
+      <div class="sec-head reveal">
+        <span class="kicker">In the case</span>
+        <h2>Baked in the morning. Not much left by four.</h2>
+        <p>Everything is made on the premises. When the case is empty, it's empty.</p>
+      </div>
+      <div class="case-grid">
+        <article class="card reveal" data-tilt>
+          <span class="n">01</span>
+          <div class="glyph">C</div>
+          <h3>Laminated pastry</h3>
+          <p>Croissants and the flaky things around them. Folded, chilled, folded again, then baked until they shatter.</p>
+        </article>
+        <article class="card reveal d1" data-tilt>
+          <span class="n">02</span>
+          <div class="glyph">D</div>
+          <h3>Danishes</h3>
+          <p>Same dough, fruit on top. Whatever is good that week goes in the middle.</p>
+        </article>
+        <article class="card reveal d2" data-tilt>
+          <span class="n">03</span>
+          <div class="glyph">S</div>
+          <h3>Cakes &amp; desserts</h3>
+          <p>By the slice, made in small batches. The reason to walk down Water Street in the cold.</p>
+        </article>
+        <article class="card reveal" data-tilt>
+          <span class="n">04</span>
+          <div class="glyph">☕</div>
+          <h3>Coffee</h3>
+          <p>Locally roasted beans, poured by the cup. The pastry has a partner.</p>
+        </article>
+        <article class="card reveal d1" data-tilt>
+          <span class="n">05</span>
+          <div class="glyph">✦</div>
+          <h3>Snacks</h3>
+          <p>Small things for the walk. The case is not just for dessert.</p>
+        </article>
+        <article class="card reveal d2" data-tilt>
+          <span class="n">06</span>
+          <div class="glyph">→</div>
+          <h3>Take it with you</h3>
+          <p>Downtown, on foot, in a box. Nothing here needs a reservation.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="inner"><div class="rule"></div></div>
+
+  <!-- 03 THE CRAFT -->
+  <section class="band" id="craft">
+    <div class="inner">
+      <div class="sec-head reveal">
+        <span class="kicker">The craft</span>
+        <h2>Three steps. No shortcuts worth taking.</h2>
+        <p>Pastry is mostly patience with butter in it.</p>
+      </div>
+      <div class="craft">
+        <div class="step reveal">
+          <span class="idx">01</span>
+          <h3>Laminate</h3>
+          <p>Butter goes into the dough in sheets, then the whole thing gets folded and chilled until the layers are thin enough to count.</p>
+        </div>
+        <div class="step reveal d1">
+          <span class="idx">02</span>
+          <h3>Proof</h3>
+          <p>Slow and cold. Rushing this is how you get a pastry that looks right and tastes like nothing.</p>
+        </div>
+        <div class="step reveal d2">
+          <span class="idx">03</span>
+          <h3>Bake</h3>
+          <p>Hot, fast, and watched. The window between underdone and gone is about ninety seconds.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 COFFEE -->
+  <section class="band tight" id="coffee">
+    <div class="inner">
+      <div class="coffee reveal">
+        <div class="coffee-grid">
+          <div>
+            <span class="kicker" style="color:#7FE3DA">Locally roasted</span>
+            <h2>The coffee is not an afterthought.</h2>
+            <p>Roasted locally, poured by the cup. It is the other half of the reason people come in on a wet Wednesday.</p>
+            <ul class="coffee-list">
+              <li>Locally roasted beans</li>
+              <li>Poured by the cup, all day</li>
+              <li>Made to go with the case, not instead of it</li>
+            </ul>
+          </div>
+          <div class="cup-badge"><span>☕</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 THE TWO -->
+  <section class="band" id="story">
+    <div class="inner">
+      <div class="story-grid">
+        <div class="sec-head reveal" style="margin-bottom:0">
+          <span class="kicker">The two of them</span>
+          <h2>Two people. One small counter.</h2>
+        </div>
+        <div class="story-copy reveal d1">
+          <p><strong>Phil Goodland</strong> and <strong>Jenny Rockett</strong> brought Birdie to Water Street. Two people, one small counter, and a rule they don't break.</p>
+          <p>Nothing average leaves the case.</p>
+          <div class="pull">That is the whole business plan, written on the wall, followed every morning.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="inner"><div class="rule"></div></div>
+
+  <!-- 06 WORD OF MOUTH -->
+  <section class="band" id="said">
+    <div class="inner">
+      <div class="sec-head reveal">
+        <span class="kicker">Word of mouth</span>
+        <h2>People say it better than we can.</h2>
+      </div>
+      <div class="quotes">
+        <div class="quote reveal">
+          <p>"Best pastry and coffee I've ever had."</p>
+          <small>Local food review comments</small>
+        </div>
+        <div class="quote reveal d1">
+          <p>"The best bakery in St. John's."</p>
+          <small>Local food review comments</small>
+        </div>
+        <div class="quote reveal d2">
+          <p>"Everything is so yummy."</p>
+          <small>Local food review comments</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 VISIT -->
+  <section class="band" id="visit">
+    <div class="inner">
+      <div class="visit-grid">
+        <div class="reveal">
+          <span class="kicker">Visit</span>
+          <h2 class="addr">258 Water Street<span>St. John's, NL</span></h2>
+          <table class="hours" id="hoursTable">
+            <tr data-day="3"><th>Wednesday</th><td>8:00 – 4:00</td></tr>
+            <tr data-day="4"><th>Thursday</th><td>8:00 – 4:00</td></tr>
+            <tr data-day="5"><th>Friday</th><td>8:00 – 4:00</td></tr>
+            <tr data-day="6"><th>Saturday</th><td>8:00 – 4:00</td></tr>
+            <tr data-day="0"><th>Sunday</th><td>9:00 – 4:00</td></tr>
+            <tr data-day="1" class="closed"><th>Monday</th><td>Closed</td></tr>
+            <tr data-day="2" class="closed"><th>Tuesday</th><td>Closed</td></tr>
+          </table>
+          <div class="contact-links">
+            <a class="chip" href="https://www.google.com/maps/search/?api=1&query=Birdie+258+Water+Street+St.+John%27s+NL" target="_blank" rel="noopener">→ Directions</a>
+            <a class="chip" href="mailto:birdieonwater@gmail.com">✉ birdieonwater@gmail.com</a>
+            <a class="chip" href="https://www.instagram.com/birdie_on_water/" target="_blank" rel="noopener">◎ @birdie_on_water</a>
+          </div>
+        </div>
+        <div class="map-card reveal d1">
+          <div class="lines">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div>
+            <div class="map-note">Downtown · Water Street</div>
+            <p style="margin:10px 0 0; font-size:15px; color:var(--cream-dim); max-width:34ch">Walk in. There is no reservation list and there does not need to be one.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="inner">
+      <div class="foot-grid">
+        <div>
+          <a class="mark" href="#top" style="margin-bottom:14px"><span class="dot"></span>Birdie <small>Coffee · Pastry · Snacks</small></a>
+          <p>258 Water Street, St. John's, Newfoundland. Open Wednesday to Sunday.</p>
+        </div>
+        <div class="credit">Demo concept built by <b>Harding Web Co</b> · St. John's</div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ---------------------------------------------------------------
+   Birdie — procedural 3D stage.
+   No external models, no textures: everything is generated so the
+   page never waits on a download to look finished.
+---------------------------------------------------------------- */
+
+const stageEl = document.getElementById('stage');
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isMobile = window.matchMedia('(max-width: 860px)').matches;
+
+let renderer, scene, camera, clock;
+let croissant, cup, danish, steam, crumbs;
+let scrollP = 0, targetP = 0;
+let mouseX = 0, mouseY = 0, mx = 0, my = 0;
+let running = true;
+
+/* Framing per breakpoint. The stage is fixed and full screen, so the
+   3D objects have to be told where the text is NOT. */
+const L = { hx:1.5, hy:0.1, hs:1.0, cx:2.2, cy:-0.15, cs:0.95, cz:0.4, dx:-1.95, dy:0.35, ds:0.92, dz:-0.4, outX:-3.6, outY:2.4 };
+function computeLayout(){
+  const w = window.innerWidth;
+  if (w <= 860){
+    // phone: text owns the top, pastry peeks in at the bottom edge
+    L.hx = 0.0;  L.hy = -1.28; L.hs = 0.86;
+    L.cx = 0.10; L.cy = -0.10; L.cs = 0.54; L.cz = -2.3;
+    L.dx = -0.10; L.dy = 0.10; L.ds = 0.50; L.dz = -2.7;
+    L.outX = 0.0; L.outY = 2.6;
+  } else if (w <= 1180){
+    L.hx = 1.18; L.hy = 0.05; L.hs = 0.86;
+    L.cx = 1.85; L.cy = -0.15; L.cs = 0.86; L.cz = 0.1;
+    L.dx = -1.55; L.dy = 0.35; L.ds = 0.80; L.dz = -0.7;
+    L.outX = -3.2; L.outY = 2.2;
+  } else {
+    L.hx = 1.52; L.hy = 0.10; L.hs = 1.0;
+    L.cx = 2.24; L.cy = -0.15; L.cs = 0.95; L.cz = 0.4;
+    L.dx = -1.98; L.dy = 0.35; L.ds = 0.92; L.dz = -0.4;
+    L.outX = -3.6; L.outY = 2.4;
+  }
+}
+
+const COL = {
+  butter: 0xE8A03C,
+  butterDeep: 0xC9772F,
+  crust: 0xB4632C,
+  cream: 0xF1E3C8,
+  porcelain: 0xF6EFE2,
+  coffee: 0x2A1408,
+  teal: 0x17A79E,
+  jam: 0xA8283F
+};
+
+function easeInOut(t){ return t<0.5 ? 2*t*t : -1+(4-2*t)*t; }
+function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
+function seg(p, a, b){ return clamp((p-a)/(b-a), 0, 1); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+
+/* ---------- geometry helpers ---------- */
+
+function makeCroissant(){
+  const g = new THREE.Group();
+
+  const mat = new THREE.MeshStandardMaterial({
+    color: COL.butter,
+    roughness: 0.55,
+    metalness: 0.06,
+    emissive: new THREE.Color(0x3A1D06),
+    emissiveIntensity: 0.35
+  });
+  const matDark = new THREE.MeshStandardMaterial({
+    color: COL.crust,
+    roughness: 0.62,
+    metalness: 0.04,
+    emissive: new THREE.Color(0x2A1204),
+    emissiveIntensity: 0.3
+  });
+
+  // body: ellipsoids along an arc, alternating size for the ridged look
+  const N = 9;
+  const R = 1.15;
+  for (let i=0;i<N;i++){
+    const t = i/(N-1);                 // 0..1 along the arc
+    const ang = (-0.95 + 1.9*t);       // radians
+    const bulge = Math.sin(Math.PI*t); // 0 at ends, 1 in the middle
+    const sx = 0.30 + 0.26*bulge;
+    const sy = 0.26 + 0.34*bulge;
+    const sz = 0.30 + 0.22*bulge;
+
+    const geo = new THREE.SphereGeometry(1, 20, 16);
+    const m = new THREE.Mesh(geo, i%2===0 ? mat : matDark);
+    m.scale.set(sx, sy*(i%2===0?1:0.92), sz);
+    m.position.set(Math.sin(ang)*R, -Math.cos(ang)*R*0.28 + 0.42, 0);
+    m.rotation.z = -ang*0.55;
+    m.rotation.x = 0.12;
+    g.add(m);
+  }
+
+  // a couple of highlight ridges
+  for (let i=0;i<3;i++){
+    const ridge = new THREE.Mesh(
+      new THREE.TorusGeometry(0.42 + i*0.02, 0.035, 8, 26, Math.PI*0.9),
+      new THREE.MeshStandardMaterial({ color: 0xF7C978, roughness:0.4, metalness:0.12, emissive:new THREE.Color(0x5A3208), emissiveIntensity:0.4 })
+    );
+    ridge.position.set(-0.5 + i*0.5, 0.42 + Math.sin(i)*0.06, 0.24);
+    ridge.rotation.set(0.4, 0.2*i, -0.3 + i*0.3);
+    g.add(ridge);
+  }
+
+  g.rotation.set(-0.28, 0.5, 0.06);
+  return g;
+}
+
+function makeCup(){
+  const g = new THREE.Group();
+
+  const porcelain = new THREE.MeshStandardMaterial({
+    color: COL.porcelain, roughness:0.32, metalness:0.05,
+    emissive:new THREE.Color(0x2A1A10), emissiveIntensity:0.18
+  });
+
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.54, 0.86, 48, 1, true), porcelain);
+  body.position.y = 0;
+  g.add(body);
+
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.02, 48), new THREE.MeshStandardMaterial({ color: COL.coffee, roughness:0.25, metalness:0.15, emissive:new THREE.Color(0x160800), emissiveIntensity:0.5 }));
+  inner.position.y = 0.30;
+  g.add(inner);
+
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.035, 12, 56), porcelain);
+  rim.rotation.x = Math.PI/2; rim.position.y = 0.43;
+  g.add(rim);
+
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.075, 14, 36, Math.PI*1.35), porcelain);
+  handle.position.set(0.78, 0.02, 0);
+  handle.rotation.z = -0.4;
+  g.add(handle);
+
+  const saucer = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.06, 0.055, 56), porcelain);
+  saucer.position.y = -0.46;
+  g.add(saucer);
+
+  g.scale.setScalar(0.92);
+  return g;
+}
+
+function makeDanish(){
+  const g = new THREE.Group();
+  const dough = new THREE.MeshStandardMaterial({ color: 0xE09A4A, roughness:0.6, metalness:0.05, emissive:new THREE.Color(0x3A1C05), emissiveIntensity:0.3 });
+  const base = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.30, 20, 48), dough);
+  base.rotation.x = Math.PI/2.15;
+  g.add(base);
+
+  const jam = new THREE.Mesh(new THREE.SphereGeometry(0.30, 24, 18), new THREE.MeshStandardMaterial({ color: COL.jam, roughness:0.22, metalness:0.1, emissive:new THREE.Color(0x2A0410), emissiveIntensity:0.35 }));
+  jam.scale.y = 0.5; jam.position.y = 0.16;
+  g.add(jam);
+
+  g.rotation.x = -0.5;
+  return g;
+}
+
+function makeSteam(count){
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count*3);
+  const seed = [];
+  for (let i=0;i<count;i++){
+    seed.push({ t: Math.random(), speed: 0.12 + Math.random()*0.18, off: Math.random()*Math.PI*2, r: 0.06 + Math.random()*0.16 });
+    pos[i*3+0] = 0; pos[i*3+1] = 0; pos[i*3+2] = 0;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({
+    color: 0xFFE7BE, size: 0.075, transparent:true, opacity:0.32,
+    blending: THREE.AdditiveBlending, depthWrite:false, sizeAttenuation:true
+  });
+  const p = new THREE.Points(geo, mat);
+  p.userData.seed = seed;
+  return p;
+}
+
+function makeCrumbs(count){
+  const geo = new THREE.TetrahedronGeometry(0.035, 0);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xD99A55, roughness:0.7, metalness:0.05, emissive:new THREE.Color(0x2A1503), emissiveIntensity:0.3 });
+  const inst = new THREE.InstancedMesh(geo, mat, count);
+  const seeds = [];
+  const m = new THREE.Matrix4();
+  for (let i=0;i<count;i++){
+    seeds.push({
+      x:(Math.random()-0.5)*14, y:(Math.random()-0.5)*9, z:-2 - Math.random()*7,
+      rx:Math.random()*Math.PI, ry:Math.random()*Math.PI,
+      sp:0.15+Math.random()*0.5, ph:Math.random()*Math.PI*2
+    });
+    m.setPosition(0,0,0);
+    inst.setMatrixAt(i, m);
+  }
+  inst.userData.seeds = seeds;
+  return inst;
+}
+
+/* ---------- scene ---------- */
+
+function init(){
+  if (!window.WebGLRenderingContext){ throw new Error('no webgl'); }
+
+  renderer = new THREE.WebGLRenderer({ antialias: !isMobile, alpha: true, powerPreference:'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 1.75));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
+  stageEl.appendChild(renderer.domElement);
+
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x120C09, 0.055);
+
+  camera = new THREE.PerspectiveCamera(42, window.innerWidth/window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0.15, 6.4);
+
+  clock = new THREE.Clock();
+
+  // lights: warm key, cool fill, hot rim
+  scene.add(new THREE.HemisphereLight(0xFFE9C4, 0x140B06, 0.85));
+
+  const key = new THREE.DirectionalLight(0xFFCE86, 2.5);
+  key.position.set(3.4, 4.2, 4.6);
+  scene.add(key);
+
+  const fill = new THREE.DirectionalLight(0x7FD9D2, 0.55);
+  fill.position.set(-4.5, -1.5, 2.5);
+  scene.add(fill);
+
+  const rim = new THREE.DirectionalLight(0xFFF3D6, 1.5);
+  rim.position.set(-2.5, 2.0, -5.0);
+  scene.add(rim);
+
+  const glow = new THREE.PointLight(0xF2B23E, 8, 9, 2);
+  glow.position.set(1.6, -0.6, 2.4);
+  scene.add(glow);
+
+  croissant = makeCroissant();
+  scene.add(croissant);
+
+  cup = makeCup();
+  cup.position.set(2.6, -2.2, -0.6);
+  scene.add(cup);
+
+  danish = makeDanish();
+  danish.position.set(-3.2, 1.4, -1.2);
+  danish.scale.setScalar(0.001);
+  scene.add(danish);
+
+  steam = makeSteam(isMobile ? 34 : 70);
+  steam.position.set(2.6, -1.7, -0.6);
+  scene.add(steam);
+
+  crumbs = makeCrumbs(isMobile ? 55 : 120);
+  scene.add(crumbs);
+
+  window.addEventListener('resize', onResize, { passive:true });
+  window.addEventListener('scroll', onScroll, { passive:true });
+  window.addEventListener('pointermove', onPointer, { passive:true });
+  document.addEventListener('visibilitychange', () => { running = !document.hidden; });
+
+  computeLayout();
+  onScroll();
+  onResize();
+  animate();
+}
+
+function onResize(){
+  computeLayout();
+  if (!renderer) return;
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+function onScroll(){
+  const doc = document.documentElement;
+  const max = doc.scrollHeight - window.innerHeight;
+  targetP = max > 0 ? clamp(window.scrollY / max, 0, 1) : 0;
+}
+
+function onPointer(e){
+  mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+  mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+}
+
+/* ---------- per-frame choreography ----------
+   p = 0 → hero. p = 1 → bottom of page.
+   Croissant owns the hero, hands off to the cup, then the danish.
+--------------------------------------------------- */
+function animate(){
+  requestAnimationFrame(animate);
+  if (!running) return;
+
+  const t = clock.getElapsedTime();
+  scrollP = reduce ? 0 : lerp(scrollP, targetP, 0.075);
+  mx = lerp(mx, mouseX, 0.05);
+  my = lerp(my, mouseY, 0.05);
+
+  const p = scrollP;
+
+  // --- croissant: hero star, drifts up and away as you read on
+  const cOut = easeInOut(seg(p, 0.0, 0.30));
+  croissant.position.set(
+    lerp(L.hx, L.outX, cOut) + mx*0.22,
+    lerp(L.hy, L.outY, cOut) + Math.sin(t*0.7)*0.045 + my*-0.12,
+    lerp(0, -7.0, cOut)
+  );
+  croissant.rotation.y = 0.5 + t*0.22 + cOut*1.5 + mx*0.28;
+  croissant.rotation.x = -0.28 + Math.sin(t*0.5)*0.05 + my*0.12;
+  croissant.rotation.z = 0.06 + Math.sin(t*0.42)*0.04;
+  const cs = lerp(L.hs, L.hs*0.6, cOut);
+  croissant.scale.setScalar(cs);
+
+  // --- cup: rises for the coffee band, then eases back
+  const cupIn  = easeInOut(seg(p, 0.22, 0.52));
+  const cupOut = easeInOut(seg(p, 0.62, 0.86));
+  cup.position.set(
+    lerp(L.cx + 0.55, L.cx, cupIn) + mx*0.18,
+    lerp(L.cy - 2.45, L.cy, cupIn) + Math.sin(t*0.8+1.2)*0.05 - cupOut*1.6 + my*-0.1,
+    lerp(-0.8, L.cz, cupIn)
+  );
+  cup.rotation.y = -0.5 + t*0.16 + mx*0.22;
+  cup.rotation.x = 0.1 + Math.sin(t*0.6)*0.03;
+  cup.scale.setScalar(lerp(L.cs*0.82, L.cs, cupIn) * (1 - cupOut*0.25));
+
+  // steam follows the cup
+  steam.position.set(cup.position.x, cup.position.y + 0.5, cup.position.z);
+  steam.material.opacity = 0.30 * cupIn * (1 - cupOut);
+  const sp = steam.geometry.attributes.position.array;
+  const seeds = steam.userData.seed;
+  for (let i=0;i<seeds.length;i++){
+    const s = seeds[i];
+    const life = (s.t + t*s.speed) % 1;
+    sp[i*3+0] = Math.sin(life*Math.PI*2.2 + s.off) * s.r * (0.4 + life*2.2);
+    sp[i*3+1] = life * 1.15;
+    sp[i*3+2] = Math.cos(life*Math.PI*1.7 + s.off) * s.r * 0.8;
+  }
+  steam.geometry.attributes.position.needsUpdate = true;
+
+  // --- danish: enters late, holds the word-of-mouth band
+  const dIn  = easeInOut(seg(p, 0.48, 0.76));
+  const dOut = easeInOut(seg(p, 0.86, 1.0));
+  danish.position.set(
+    lerp(L.dx - 1.6, L.dx, dIn) + mx*0.16,
+    lerp(L.dy + 1.85, L.dy, dIn) + Math.sin(t*0.75+2.0)*0.06 + my*-0.1,
+    lerp(-1.6, L.dz, dIn)
+  );
+  danish.rotation.y = t*0.3 + mx*0.2;
+  danish.rotation.z = Math.sin(t*0.5)*0.08;
+  danish.scale.setScalar(lerp(0.001, L.ds, dIn) * (1 - dOut*0.4));
+
+  // --- crumbs: always drifting, denser lower down
+  const arr = crumbs.userData.seeds;
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const e = new THREE.Euler();
+  const v = new THREE.Vector3();
+  const one = new THREE.Vector3(1,1,1);
+  for (let i=0;i<arr.length;i++){
+    const s = arr[i];
+    const drift = Math.sin(t*s.sp + s.ph);
+    v.set(s.x + drift*0.35, s.y + Math.cos(t*s.sp*0.8 + s.ph)*0.3, s.z);
+    e.set(s.rx + t*s.sp*0.5, s.ry + t*s.sp*0.4, 0);
+    q.setFromEuler(e);
+    m.compose(v, q, one);
+    crumbs.setMatrixAt(i, m);
+  }
+  crumbs.instanceMatrix.needsUpdate = true;
+  crumbs.material.emissiveIntensity = 0.3 + p*0.5;
+
+  // --- camera: gentle parallax + a slow push through the page
+  camera.position.x = lerp(camera.position.x, mx*0.34, 0.05);
+  camera.position.y = lerp(camera.position.y, 0.15 - my*0.22 - p*0.35, 0.05);
+  camera.position.z = lerp(camera.position.z, 6.4 - p*0.9, 0.05);
+  camera.lookAt(0, p*-0.2, 0);
+
+  renderer.render(scene, camera);
+}
+
+/* ---------- boot with a graceful fallback ---------- */
+try {
+  init();
+} catch (err) {
+  console.warn('3D stage unavailable, using static fallback', err);
+  const fb = document.createElement('div');
+  fb.className = 'stage-fallback';
+  stageEl.replaceWith(fb);
+}
+
+/* ---------- UI behaviour (independent of WebGL) ---------- */
+
+// header solid on scroll
+const hdr = document.getElementById('hdr');
+const onHdr = () => hdr.classList.toggle('solid', window.scrollY > 24);
+window.addEventListener('scroll', onHdr, { passive:true });
+onHdr();
+
+// reveal on enter
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries){
+    if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+  }
+}, { threshold: 0.16, rootMargin: '0px 0px -8% 0px' });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// card tilt, pointer only
+if (!reduce && window.matchMedia('(hover:hover)').matches){
+  document.querySelectorAll('[data-tilt]').forEach(card => {
+    card.addEventListener('pointermove', (ev) => {
+      const r = card.getBoundingClientRect();
+      const px = (ev.clientX - r.left) / r.width - 0.5;
+      const py = (ev.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `perspective(700px) rotateX(${(-py*7).toFixed(2)}deg) rotateY(${(px*9).toFixed(2)}deg) translateY(-4px)`;
+    });
+    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  });
+}
+
+// highlight today in the hours table (America/St_Johns)
+(function today(){
+  try{
+    const name = new Intl.DateTimeFormat('en-US', { timeZone:'America/St_Johns', weekday:'short' }).format(new Date());
+    const idx = { Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6 }[name];
+    const row = document.querySelector(`#hoursTable tr[data-day="${idx}"]`);
+    if (row) row.classList.add('now');
+  } catch(e){}
+})();
+</script>
+</body>
+</html>
